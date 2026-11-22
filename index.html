@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winter Mini-Game Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <main class="arcade-wrapper">
+    <header>
+      <h1>Winter Mini-Game Arcade</h1>
+      <p id="arcadeSubtitle">Choose a winter mini-game to start playing.</p>
+    </header>
+
+    <!-- MAIN HOME SCREEN -->
+    <section id="homeScreen" class="home-screen active" aria-label="Game Selection">
+      <div class="launcher-grid">
+        <button type="button" class="launcher-card" data-game="catcher">
+          <span class="launcher-icon" aria-hidden="true">☕</span>
+          <span class="launcher-title">Cocoa Catcher</span>
+          <span class="launcher-desc">Catch marshmallows (+10) &amp; stars (+25) for 45s while dodging icicles.</span>
+        </button>
+
+        <button type="button" class="launcher-card" data-game="gingerbread">
+          <span class="launcher-icon" aria-hidden="true">🍪</span>
+          <span class="launcher-title">Gingerbread Art</span>
+          <span class="launcher-desc">Pipe colorful frosting onto a symmetrical cookie and save your PNG.</span>
+        </button>
+
+        <button type="button" class="launcher-card" data-game="snowball">
+          <span class="launcher-icon" aria-hidden="true">⛄</span>
+          <span class="launcher-title">Snowball Catch</span>
+          <span class="launcher-desc">Click popping snowmen (+10) &amp; gifts (+20) before they hide in 25s.</span>
+        </button>
+
+        <button type="button" class="launcher-card" data-game="memory">
+          <span class="launcher-icon" aria-hidden="true">❄️</span>
+          <span class="launcher-title">Winter Match</span>
+          <span class="launcher-desc">Flip and match all 8 winter pairs while tracking tries and time.</span>
+        </button>
+      </div>
+    </section>
+
+    <!--game 1-->
+    <section id="catcher" class="game-section">
+      <div class="game-top-bar">
+        <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
+        <span class="current-game-label">Cocoa Catcher</span>
+      </div>
+      <div class="controls-bar">
+        <span class="badge">Score: <span id="catchScore">0</span></span>
+        <span class="badge">Time: <span id="catchTime">45</span>s</span>
+        <span class="badge">Lives: <span id="catchLives">3</span></span>
+        <button type="button" class="action-btn" id="startCatcherBtn">Start / Restart</button>
+      </div>
+      <canvas id="catchCanvas" width="520" height="360"></canvas>
+      <p class="hint">Move your mouse or use Left / Right arrow keys to catch marshmallows (+10) and stars (+25) before the 45s timer runs out. Avoid icicles!</p>
+    </section>
+
+    <!-- game2-->
+    <section id="gingerbread" class="game-section">
+      <div class="game-top-bar">
+        <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
+        <span class="current-game-label">Gingerbread Art</span>
+      </div>
+      <div class="controls-bar">
+        <button type="button" class="color-dot selected" data-color="#ffffff" style="background: #ffffff;" title="Frost White" aria-label="Frost White"></button>
+        <button type="button" class="color-dot" data-color="#38bdf8" style="background: #38bdf8;" title="Glacier Blue" aria-label="Glacier Blue"></button>
+        <button type="button" class="color-dot" data-color="#fb7185" style="background: #fb7185;" title="Cranberry" aria-label="Cranberry"></button>
+        <button type="button" class="color-dot" data-color="#34d399" style="background: #34d399;" title="Pine Mint" aria-label="Pine Mint"></button>
+        <button type="button" class="color-dot" data-color="#fbbf24" style="background: #fbbf24;" title="Warm Gold" aria-label="Warm Gold"></button>
+        <button type="button" class="action-btn secondary" id="resetCookieBtn">Reset</button>
+        <button type="button" class="action-btn" id="downloadCookieBtn">Save PNG</button>
+      </div>
+      <canvas id="cookieCanvas" width="420" height="380"></canvas>
+      <p class="hint">Click and drag on the gingerbread cookie to draw icing, then save your creation as a PNG.</p>
+    </section>
+
+    <!-- game 3-->
+    <section id="snowball" class="game-section">
+      <div class="game-top-bar">
+        <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
+        <span class="current-game-label">Snowball Catch</span>
+      </div>
+      <div class="controls-bar">
+        <span class="badge">Score: <span id="snowScore">0</span></span>
+        <span class="badge">Time: <span id="snowTime">25</span>s</span>
+        <button type="button" class="action-btn" id="startSnowballBtn">Start Round</button>
+      </div>
+      <div class="snow-grid" id="snowGrid"></div>
+      <div id="snowEndBanner" class="end-card hidden">
+        <h3>Time's Up!</h3>
+        <p>You scored <strong id="snowFinalScore">0</strong> points catching winter targets.</p>
+        <button type="button" class="action-btn" id="snowPlayAgainBtn">Play Again</button>
+      </div>
+      <p class="hint">Press Start Round, then quickly click the snowmen (+10 pts) and gift boxes (+20 pts) as they pop up in the snow mounds before they hide!</p>
+    </section>
+
+    <!-- game 4-->
+    <section id="memory" class="game-section">
+      <div class="game-top-bar">
+        <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
+        <span class="current-game-label">Winter Match</span>
+      </div>
+      <div class="controls-bar">
+        <span class="badge">Tries: <span id="memMoves">0</span></span>
+        <span class="badge">Time: <span id="memTime">0</span>s</span>
+        <span class="badge">Pairs: <span id="memPairs">0</span>/8</span>
+        <button type="button" class="action-btn" id="shuffleMemoryBtn">Restart</button>
+      </div>
+      <div class="memory-grid" id="memoryGrid"></div>
+      <div id="memEndCard" class="end-card hidden">
+        <h3>All Pairs Matched!</h3>
+        <p>You finished in <strong id="memFinalMoves">0</strong> tries and <strong id="memFinalTime">0</strong> seconds.</p>
+        <button type="button" class="action-btn" id="memPlayAgainBtn">Play Again</button>
+      </div>
+      <p class="hint">Flip two winter tiles at a time to match all 8 pairs as fast as you can.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
