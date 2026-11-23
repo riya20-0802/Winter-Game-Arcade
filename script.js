@@ -1,13 +1,16 @@
+/* ================= FALLING SNOW OVERLAY ================= */
 const snowCanvas = document.getElementById('snowCanvas');
-const sCtx = snowCanvas.getContext('2d');
+const sCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
 let snowflakes = [];
 
 function resizeSnowCanvas() {
+  if (!snowCanvas) return;
   snowCanvas.width = window.innerWidth;
   snowCanvas.height = window.innerHeight;
 }
 
 function initSnow() {
+  if (!snowCanvas || !sCtx) return;
   resizeSnowCanvas();
   const count = Math.min(90, Math.floor(window.innerWidth / 16));
   snowflakes = Array.from({ length: count }, () => ({
@@ -21,6 +24,7 @@ function initSnow() {
 }
 
 function renderSnow() {
+  if (!snowCanvas || !sCtx) return;
   sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
   for (const flake of snowflakes) {
     flake.y += flake.speedY;
@@ -45,6 +49,49 @@ window.addEventListener('resize', resizeSnowCanvas);
 initSnow();
 renderSnow();
 
+/* ================= GAME STATE VARIABLES ================= */
+let catchAnim = null;
+let catchTimerInterval = null;
+let catchRunning = false;
+let mugX = 230;
+let catchScore = 0;
+let catchLives = 3;
+let catchTimeLeft = 45;
+let items = [];
+
+let isDrawing = false;
+let frostingColor = '#ffffff';
+
+let snowScore = 0;
+let snowTime = 25;
+let snowTimer = null;
+let popTimer = null;
+let activeMound = -1;
+
+const icons = ['🐧', '🧣', '⛸️', '🎄', '🦌', '🧤', '⛄', '❄️'];
+let flippedCards = [];
+let matchedPairs = 0;
+let moves = 0;
+let lockBoard = false;
+let memSeconds = 0;
+let memTimerInterval = null;
+let memStarted = false;
+
+let flakeDrawing = false;
+let flakeColor = '#ffffff';
+let lastFlakePos = null;
+
+let penguinAnim = null;
+let penguinRunning = false;
+let penguinY = 235;
+let penguinVy = 0;
+let penguinScore = 0;
+let penguinBest = 0;
+let penguinSpeed = 4.5;
+let penguinObstacles = [];
+let penguinFrame = 0;
+
+/* ================= SCREEN NAVIGATION (HOME <-> GAMES) ================= */
 const homeScreen = document.getElementById('homeScreen');
 const arcadeSubtitle = document.getElementById('arcadeSubtitle');
 const gameSections = document.querySelectorAll('.game-section');
@@ -57,44 +104,53 @@ function stopActiveGames() {
   clearInterval(snowTimer);
   clearInterval(popTimer);
   activeMound = -1;
+
+  clearInterval(memTimerInterval);
+
+  penguinRunning = false;
+  cancelAnimationFrame(penguinAnim);
 }
 
 function openGame(gameId) {
+  const targetSection = document.getElementById(gameId);
+  if (!targetSection) return;
   stopActiveGames();
-  homeScreen.classList.remove('active');
+  if (homeScreen) homeScreen.classList.remove('active');
   gameSections.forEach((sec) => sec.classList.remove('active'));
-  document.getElementById(gameId).classList.add('active');
-  arcadeSubtitle.textContent = 'Frosted arcade hub — use Back to Home anytime to switch games.';
+  targetSection.classList.add('active');
+  if (arcadeSubtitle) {
+    arcadeSubtitle.textContent = 'Frosted arcade hub — use Back to Home anytime to switch games.';
+  }
 }
 
 function goHome() {
   stopActiveGames();
   gameSections.forEach((sec) => sec.classList.remove('active'));
-  homeScreen.classList.add('active');
-  arcadeSubtitle.textContent = 'Choose a winter mini-game to start playing.';
+  if (homeScreen) homeScreen.classList.add('active');
+  if (arcadeSubtitle) {
+    arcadeSubtitle.textContent = 'Choose a winter mini-game to start playing.';
+  }
 }
 
-document.querySelectorAll('.launcher-card').forEach((card) => {
-  card.addEventListener('click', () => openGame(card.dataset.game));
-});
+document.addEventListener('click', (e) => {
+  const launcher = e.target.closest('.launcher-card');
+  if (launcher && launcher.dataset.game) {
+    openGame(launcher.dataset.game);
+    return;
+  }
 
-document.querySelectorAll('[data-back-home]').forEach((btn) => {
-  btn.addEventListener('click', goHome);
+  const backBtn = e.target.closest('[data-back-home]');
+  if (backBtn) {
+    goHome();
+  }
 });
 
 //game 1
 const catchCanvas = document.getElementById('catchCanvas');
-const cCtx = catchCanvas.getContext('2d');
-let catchAnim = null;
-let catchTimerInterval = null;
-let catchRunning = false;
-let mugX = 230;
-let catchScore = 0;
-let catchLives = 3;
-let catchTimeLeft = 45;
-let items = [];
+const cCtx = catchCanvas ? catchCanvas.getContext('2d') : null;
 
 function drawIdleCatcher() {
+  if (!catchCanvas || !cCtx) return;
   cCtx.clearRect(0, 0, catchCanvas.width, catchCanvas.height);
   cCtx.font = '42px serif';
   cCtx.fillText('☕', mugX, catchCanvas.height - 16);
@@ -112,6 +168,7 @@ function updateCatchUI() {
 }
 
 function endCatcherRound(reasonText) {
+  if (!catchCanvas || !cCtx) return;
   catchRunning = false;
   cancelAnimationFrame(catchAnim);
   clearInterval(catchTimerInterval);
@@ -129,6 +186,7 @@ function endCatcherRound(reasonText) {
 }
 
 function startCatcher() {
+  if (!catchCanvas || !cCtx) return;
   catchScore = 0;
   catchLives = 3;
   catchTimeLeft = 45;
@@ -152,22 +210,22 @@ function startCatcher() {
   loopCatcher();
 }
 
-document.getElementById('startCatcherBtn').addEventListener('click', startCatcher);
+document.getElementById('startCatcherBtn')?.addEventListener('click', startCatcher);
 
-catchCanvas.addEventListener('mousemove', (e) => {
+catchCanvas?.addEventListener('mousemove', (e) => {
   const rect = catchCanvas.getBoundingClientRect();
   const scaleX = catchCanvas.width / rect.width;
   mugX = Math.max(0, Math.min(catchCanvas.width - 55, (e.clientX - rect.left) * scaleX - 25));
 });
 
 window.addEventListener('keydown', (e) => {
-  if (!catchRunning) return;
+  if (!catchRunning || !catchCanvas) return;
   if (e.key === 'ArrowLeft') mugX = Math.max(0, mugX - 28);
   if (e.key === 'ArrowRight') mugX = Math.min(catchCanvas.width - 55, mugX + 28);
 });
 
 function loopCatcher() {
-  if (!catchRunning) return;
+  if (!catchRunning || !catchCanvas || !cCtx) return;
   cCtx.clearRect(0, 0, catchCanvas.width, catchCanvas.height);
 
   if (Math.random() < 0.032) {
@@ -229,9 +287,7 @@ drawIdleCatcher();
 
 //game 2
 const cookieCanvas = document.getElementById('cookieCanvas');
-const kCtx = cookieCanvas.getContext('2d');
-let isDrawing = false;
-let frostingColor = '#ffffff';
+const kCtx = cookieCanvas ? cookieCanvas.getContext('2d') : null;
 
 function drawGingerbreadPath(ctx) {
   const cx = 210;
@@ -254,6 +310,7 @@ function drawGingerbreadPath(ctx) {
 }
 
 function drawBaseCookie() {
+  if (!cookieCanvas || !kCtx) return;
   kCtx.clearRect(0, 0, cookieCanvas.width, cookieCanvas.height);
 
   kCtx.save();
@@ -299,26 +356,27 @@ document.querySelectorAll('.color-dot').forEach((dot) => {
   });
 });
 
-document.getElementById('resetCookieBtn').addEventListener('click', drawBaseCookie);
+document.getElementById('resetCookieBtn')?.addEventListener('click', drawBaseCookie);
 
-document.getElementById('downloadCookieBtn').addEventListener('click', () => {
+document.getElementById('downloadCookieBtn')?.addEventListener('click', () => {
+  if (!cookieCanvas) return;
   const link = document.createElement('a');
   link.download = 'winter-gingerbread.png';
   link.href = cookieCanvas.toDataURL('image/png');
   link.click();
 });
 
-cookieCanvas.addEventListener('mousedown', (e) => {
+cookieCanvas?.addEventListener('mousedown', (e) => {
   isDrawing = true;
   pipeFrosting(e);
 });
-cookieCanvas.addEventListener('mousemove', pipeFrosting);
+cookieCanvas?.addEventListener('mousemove', pipeFrosting);
 window.addEventListener('mouseup', () => {
   isDrawing = false;
 });
 
 function pipeFrosting(e) {
-  if (!isDrawing) return;
+  if (!isDrawing || !cookieCanvas || !kCtx) return;
   const rect = cookieCanvas.getBoundingClientRect();
   const x = (e.clientX - rect.left) * (cookieCanvas.width / rect.width);
   const y = (e.clientY - rect.top) * (cookieCanvas.height / rect.height);
@@ -332,19 +390,16 @@ drawBaseCookie();
 
 //game 3
 const snowGrid = document.getElementById('snowGrid');
-let snowScore = 0;
-let snowTime = 25;
-let snowTimer = null;
-let popTimer = null;
-let activeMound = -1;
 
-for (let i = 0; i < 9; i++) {
-  const mound = document.createElement('button');
-  mound.type = 'button';
-  mound.className = 'snow-mound';
-  mound.textContent = '❄️';
-  mound.addEventListener('click', () => hitMound(i, mound));
-  snowGrid.appendChild(mound);
+if (snowGrid) {
+  for (let i = 0; i < 9; i++) {
+    const mound = document.createElement('button');
+    mound.type = 'button';
+    mound.className = 'snow-mound';
+    mound.textContent = '❄️';
+    mound.addEventListener('click', () => hitMound(i, mound));
+    snowGrid.appendChild(mound);
+  }
 }
 
 function startSnowball() {
@@ -355,7 +410,7 @@ function startSnowball() {
   activeMound = -1;
   document.getElementById('snowScore').textContent = snowScore;
   document.getElementById('snowTime').textContent = snowTime;
-  document.getElementById('snowEndBanner').classList.add('hidden');
+  document.getElementById('snowEndBanner')?.classList.add('hidden');
 
   popTimer = setInterval(() => {
     const mounds = document.querySelectorAll('.snow-mound');
@@ -364,7 +419,9 @@ function startSnowball() {
       m.classList.remove('hit-flash');
     });
     activeMound = Math.floor(Math.random() * 9);
-    mounds[activeMound].textContent = Math.random() > 0.35 ? '⛄' : '🎁';
+    if (mounds[activeMound]) {
+      mounds[activeMound].textContent = Math.random() > 0.35 ? '⛄' : '🎁';
+    }
   }, 750);
 
   snowTimer = setInterval(() => {
@@ -379,13 +436,13 @@ function startSnowball() {
         m.classList.remove('hit-flash');
       });
       document.getElementById('snowFinalScore').textContent = snowScore;
-      document.getElementById('snowEndBanner').classList.remove('hidden');
+      document.getElementById('snowEndBanner')?.classList.remove('hidden');
     }
   }, 1000);
 }
 
-document.getElementById('startSnowballBtn').addEventListener('click', startSnowball);
-document.getElementById('snowPlayAgainBtn').addEventListener('click', startSnowball);
+document.getElementById('startSnowballBtn')?.addEventListener('click', startSnowball);
+document.getElementById('snowPlayAgainBtn')?.addEventListener('click', startSnowball);
 
 function hitMound(index, el) {
   if (index === activeMound) {
@@ -398,16 +455,7 @@ function hitMound(index, el) {
   }
 }
 
-
-const icons = ['🐧', '🧣', '⛸️', '🎄', '🦌', '🧤', '⛄', '❄️'];
-let flippedCards = [];
-let matchedPairs = 0;
-let moves = 0;
-let lockBoard = false;
-let memSeconds = 0;
-let memTimerInterval = null;
-let memStarted = false;
-
+//game4
 function startMemTimer() {
   if (memStarted) return;
   memStarted = true;
@@ -420,6 +468,7 @@ function startMemTimer() {
 function initMemory() {
   clearInterval(memTimerInterval);
   const grid = document.getElementById('memoryGrid');
+  if (!grid) return;
   grid.innerHTML = '';
   flippedCards = [];
   matchedPairs = 0;
@@ -431,7 +480,7 @@ function initMemory() {
   document.getElementById('memMoves').textContent = moves;
   document.getElementById('memTime').textContent = memSeconds;
   document.getElementById('memPairs').textContent = matchedPairs;
-  document.getElementById('memEndCard').classList.add('hidden');
+  document.getElementById('memEndCard')?.classList.add('hidden');
 
   const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
   deck.forEach((icon) => {
@@ -445,8 +494,8 @@ function initMemory() {
   });
 }
 
-document.getElementById('shuffleMemoryBtn').addEventListener('click', initMemory);
-document.getElementById('memPlayAgainBtn').addEventListener('click', initMemory);
+document.getElementById('shuffleMemoryBtn')?.addEventListener('click', initMemory);
+document.getElementById('memPlayAgainBtn')?.addEventListener('click', initMemory);
 
 function flipCard(card) {
   if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
@@ -474,7 +523,7 @@ function flipCard(card) {
         clearInterval(memTimerInterval);
         document.getElementById('memFinalMoves').textContent = moves;
         document.getElementById('memFinalTime').textContent = memSeconds;
-        document.getElementById('memEndCard').classList.remove('hidden');
+        document.getElementById('memEndCard')?.classList.remove('hidden');
       }
     } else {
       setTimeout(() => {
@@ -490,3 +539,253 @@ function flipCard(card) {
 }
 
 initMemory();
+
+//game 5
+const flakeCanvas = document.getElementById('flakeCanvas');
+const fCtx = flakeCanvas ? flakeCanvas.getContext('2d') : null;
+
+function initFlakeCanvas() {
+  if (!flakeCanvas || !fCtx) return;
+  fCtx.clearRect(0, 0, flakeCanvas.width, flakeCanvas.height);
+
+  const cx = flakeCanvas.width / 2;
+  const cy = flakeCanvas.height / 2;
+  fCtx.save();
+  fCtx.strokeStyle = 'rgba(125, 211, 252, 0.16)';
+  fCtx.lineWidth = 1;
+  for (let i = 0; i < 6; i++) {
+    const angle = (i * Math.PI) / 3;
+    fCtx.beginPath();
+    fCtx.moveTo(cx, cy);
+    fCtx.lineTo(cx + Math.cos(angle) * 185, cy + Math.sin(angle) * 185);
+    fCtx.stroke();
+  }
+  fCtx.restore();
+}
+
+function getFlakeCoords(e) {
+  const rect = flakeCanvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (flakeCanvas.width / rect.width),
+    y: (e.clientY - rect.top) * (flakeCanvas.height / rect.height)
+  };
+}
+
+function drawMirroredSnowflake(p1, p2) {
+  if (!flakeCanvas || !fCtx) return;
+  const cx = flakeCanvas.width / 2;
+  const cy = flakeCanvas.height / 2;
+
+  const dx1 = p1.x - cx;
+  const dy1 = p1.y - cy;
+  const dx2 = p2.x - cx;
+  const dy2 = p2.y - cy;
+
+  fCtx.save();
+  fCtx.strokeStyle = flakeColor;
+  fCtx.lineWidth = 3.5;
+  fCtx.lineCap = 'round';
+  fCtx.shadowColor = flakeColor;
+  fCtx.shadowBlur = 6;
+
+  for (let i = 0; i < 6; i++) {
+    const angle = (i * Math.PI) / 3;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+
+    const rx1 = cx + (dx1 * cos - dy1 * sin);
+    const ry1 = cy + (dx1 * sin + dy1 * cos);
+    const rx2 = cx + (dx2 * cos - dy2 * sin);
+    const ry2 = cy + (dx2 * sin + dy2 * cos);
+
+    fCtx.beginPath();
+    fCtx.moveTo(rx1, ry1);
+    fCtx.lineTo(rx2, ry2);
+    fCtx.stroke();
+
+    const mx1 = cx + (dx1 * cos + dy1 * sin);
+    const my1 = cy + (dx1 * sin - dy1 * cos);
+    const mx2 = cx + (dx2 * cos + dy2 * sin);
+    const my2 = cy + (dx2 * sin - dy2 * cos);
+
+    fCtx.beginPath();
+    fCtx.moveTo(mx1, my1);
+    fCtx.lineTo(mx2, my2);
+    fCtx.stroke();
+  }
+  fCtx.restore();
+}
+
+flakeCanvas?.addEventListener('mousedown', (e) => {
+  flakeDrawing = true;
+  lastFlakePos = getFlakeCoords(e);
+  drawMirroredSnowflake(lastFlakePos, lastFlakePos);
+});
+
+flakeCanvas?.addEventListener('mousemove', (e) => {
+  if (!flakeDrawing || !lastFlakePos) return;
+  const currentPos = getFlakeCoords(e);
+  drawMirroredSnowflake(lastFlakePos, currentPos);
+  lastFlakePos = currentPos;
+});
+
+window.addEventListener('mouseup', () => {
+  flakeDrawing = false;
+  lastFlakePos = null;
+});
+
+document.querySelectorAll('.flake-color').forEach((dot) => {
+  dot.addEventListener('click', () => {
+    flakeColor = dot.dataset.color;
+    document.querySelectorAll('.flake-color').forEach((d) => d.classList.remove('selected'));
+    dot.classList.add('selected');
+  });
+});
+
+document.getElementById('clearFlakeBtn')?.addEventListener('click', initFlakeCanvas);
+
+document.getElementById('saveFlakeBtn')?.addEventListener('click', () => {
+  if (!flakeCanvas) return;
+  const link = document.createElement('a');
+  link.download = 'my-snowflake.png';
+  link.href = flakeCanvas.toDataURL('image/png');
+  link.click();
+});
+
+initFlakeCanvas();
+
+//game 6
+const penguinCanvas = document.getElementById('penguinCanvas');
+const pCtx = penguinCanvas ? penguinCanvas.getContext('2d') : null;
+const GROUND_Y = 235;
+
+function drawIdlePenguin() {
+  if (!penguinCanvas || !pCtx) return;
+  pCtx.clearRect(0, 0, penguinCanvas.width, penguinCanvas.height);
+
+  pCtx.fillStyle = '#bae6fd';
+  pCtx.fillRect(0, GROUND_Y + 18, penguinCanvas.width, penguinCanvas.height - (GROUND_Y + 18));
+
+  pCtx.font = '40px serif';
+  pCtx.fillText('🐧', 65, GROUND_Y + 12);
+
+  pCtx.fillStyle = '#0c4a6e';
+  pCtx.font = '600 18px sans-serif';
+  pCtx.textAlign = 'center';
+  pCtx.fillText('Press "Start / Restart" to slide!', penguinCanvas.width / 2, 120);
+  pCtx.textAlign = 'left';
+}
+
+function jumpPenguin() {
+  if (!penguinRunning) return;
+  if (penguinY >= GROUND_Y - 2) {
+    penguinVy = -12.5;
+  }
+}
+
+function startPenguin() {
+  if (!penguinCanvas || !pCtx) return;
+  penguinScore = 0;
+  penguinSpeed = 4.5;
+  penguinY = GROUND_Y;
+  penguinVy = 0;
+  penguinObstacles = [];
+  penguinFrame = 0;
+  penguinRunning = true;
+
+  document.getElementById('penguinScore').textContent = penguinScore;
+  cancelAnimationFrame(penguinAnim);
+  loopPenguin();
+}
+
+document.getElementById('startPenguinBtn')?.addEventListener('click', startPenguin);
+penguinCanvas?.addEventListener('mousedown', jumpPenguin);
+
+window.addEventListener('keydown', (e) => {
+  if (!penguinRunning) return;
+  if (e.code === 'Space' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    jumpPenguin();
+  }
+});
+
+function loopPenguin() {
+  if (!penguinRunning || !penguinCanvas || !pCtx) return;
+  pCtx.clearRect(0, 0, penguinCanvas.width, penguinCanvas.height);
+  penguinFrame++;
+
+  pCtx.fillStyle = '#bae6fd';
+  pCtx.fillRect(0, GROUND_Y + 18, penguinCanvas.width, penguinCanvas.height - (GROUND_Y + 18));
+  pCtx.strokeStyle = '#38bdf8';
+  pCtx.lineWidth = 3;
+  pCtx.beginPath();
+  pCtx.moveTo(0, GROUND_Y + 18);
+  pCtx.lineTo(penguinCanvas.width, GROUND_Y + 18);
+  pCtx.stroke();
+
+  penguinVy += 0.65;
+  penguinY += penguinVy;
+  if (penguinY > GROUND_Y) {
+    penguinY = GROUND_Y;
+    penguinVy = 0;
+  }
+
+  pCtx.font = '40px serif';
+  pCtx.fillText('🐧', 65, penguinY + 12);
+
+  if (penguinFrame % 85 === 0) {
+    const isFish = Math.random() < 0.35;
+    penguinObstacles.push({
+      x: penguinCanvas.width + 20,
+      y: isFish ? GROUND_Y - 48 : GROUND_Y + 8,
+      type: isFish ? 'fish' : 'ice',
+      icon: isFish ? '🐟' : '🧊'
+    });
+  }
+
+  pCtx.font = '30px serif';
+  for (let i = penguinObstacles.length - 1; i >= 0; i--) {
+    const obs = penguinObstacles[i];
+    obs.x -= penguinSpeed;
+    pCtx.fillText(obs.icon, obs.x, obs.y);
+
+    const hit =
+      obs.x < 98 &&
+      obs.x > 52 &&
+      Math.abs(penguinY - obs.y) < 34;
+
+    if (hit) {
+      if (obs.type === 'fish') {
+        penguinScore += 15;
+        document.getElementById('penguinScore').textContent = penguinScore;
+        penguinObstacles.splice(i, 1);
+        continue;
+      } else {
+        penguinRunning = false;
+        if (penguinScore > penguinBest) {
+          penguinBest = penguinScore;
+          document.getElementById('penguinBest').textContent = penguinBest;
+        }
+        pCtx.fillStyle = '#0c4a6e';
+        pCtx.font = 'bold 22px sans-serif';
+        pCtx.textAlign = 'center';
+        pCtx.fillText(`Bonked on Ice! Score: ${penguinScore}`, penguinCanvas.width / 2, 115);
+        pCtx.textAlign = 'left';
+        return;
+      }
+    }
+
+    if (obs.x < -30) {
+      if (obs.type === 'ice') {
+        penguinScore += 5;
+        document.getElementById('penguinScore').textContent = penguinScore;
+        penguinSpeed = Math.min(9, penguinSpeed + 0.12);
+      }
+      penguinObstacles.splice(i, 1);
+    }
+  }
+
+  penguinAnim = requestAnimationFrame(loopPenguin);
+}
+
+drawIdlePenguin();
