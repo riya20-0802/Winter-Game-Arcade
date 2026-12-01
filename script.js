@@ -1,4 +1,3 @@
-/* ================= FALLING SNOW OVERLAY ================= */
 const snowCanvas = document.getElementById('snowCanvas');
 const sCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
 let snowflakes = [];
@@ -49,7 +48,6 @@ window.addEventListener('resize', resizeSnowCanvas);
 initSnow();
 renderSnow();
 
-/* ================= GAME STATE VARIABLES ================= */
 let catchAnim = null;
 let catchTimerInterval = null;
 let catchRunning = false;
@@ -91,7 +89,23 @@ let penguinSpeed = 4.5;
 let penguinObstacles = [];
 let penguinFrame = 0;
 
-/* ================= SCREEN NAVIGATION (HOME <-> GAMES) ================= */
+let scrambleScore = 0;
+let scrambleTime = 45;
+let scrambleTimer = null;
+let scrambleRunning = false;
+let currentWordObj = null;
+
+let rhythmAnim = null;
+let rhythmTimerInterval = null;
+let rhythmRunning = false;
+let rhythmScore = 0;
+let rhythmStreak = 0;
+let rhythmTimeLeft = 30;
+let rhythmTargets = [];
+let rhythmPopups = [];
+let rhythmSpawnTimer = 0;
+
+//nav
 const homeScreen = document.getElementById('homeScreen');
 const arcadeSubtitle = document.getElementById('arcadeSubtitle');
 const gameSections = document.querySelectorAll('.game-section');
@@ -109,6 +123,13 @@ function stopActiveGames() {
 
   penguinRunning = false;
   cancelAnimationFrame(penguinAnim);
+
+  scrambleRunning = false;
+  clearInterval(scrambleTimer);
+
+  rhythmRunning = false;
+  cancelAnimationFrame(rhythmAnim);
+  clearInterval(rhythmTimerInterval);
 }
 
 function openGame(gameId) {
@@ -119,7 +140,7 @@ function openGame(gameId) {
   gameSections.forEach((sec) => sec.classList.remove('active'));
   targetSection.classList.add('active');
   if (arcadeSubtitle) {
-    arcadeSubtitle.textContent = 'Frosted arcade hub — use Back to Home anytime to switch games.';
+    arcadeSubtitle.textContent = 'Cozy winter arcade — use Back to Home anytime to switch games.';
   }
 }
 
@@ -128,12 +149,12 @@ function goHome() {
   gameSections.forEach((sec) => sec.classList.remove('active'));
   if (homeScreen) homeScreen.classList.add('active');
   if (arcadeSubtitle) {
-    arcadeSubtitle.textContent = 'Choose a winter mini-game to start playing.';
+    arcadeSubtitle.textContent = 'Select a mini-game to play!';
   }
 }
 
 document.addEventListener('click', (e) => {
-  const launcher = e.target.closest('.launcher-card');
+  const launcher = e.target.closest('.cozy-game-btn');
   if (launcher && launcher.dataset.game) {
     openGame(launcher.dataset.game);
     return;
@@ -145,7 +166,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-//game 1
+//game1
 const catchCanvas = document.getElementById('catchCanvas');
 const cCtx = catchCanvas ? catchCanvas.getContext('2d') : null;
 
@@ -285,7 +306,7 @@ function loopCatcher() {
 
 drawIdleCatcher();
 
-//game 2
+//game2
 const cookieCanvas = document.getElementById('cookieCanvas');
 const kCtx = cookieCanvas ? cookieCanvas.getContext('2d') : null;
 
@@ -388,7 +409,7 @@ function pipeFrosting(e) {
 
 drawBaseCookie();
 
-//game 3
+//game3
 const snowGrid = document.getElementById('snowGrid');
 
 if (snowGrid) {
@@ -540,7 +561,7 @@ function flipCard(card) {
 
 initMemory();
 
-//game 5
+//game5
 const flakeCanvas = document.getElementById('flakeCanvas');
 const fCtx = flakeCanvas ? flakeCanvas.getContext('2d') : null;
 
@@ -654,7 +675,7 @@ document.getElementById('saveFlakeBtn')?.addEventListener('click', () => {
 
 initFlakeCanvas();
 
-//game 6
+//game6
 const penguinCanvas = document.getElementById('penguinCanvas');
 const pCtx = penguinCanvas ? penguinCanvas.getContext('2d') : null;
 const GROUND_Y = 235;
@@ -789,3 +810,336 @@ function loopPenguin() {
 }
 
 drawIdlePenguin();
+
+//game7
+const winterWords = [
+  { word: 'MITTENS', clue: 'Cozy knitwear that keeps your hands warm' },
+  { word: 'BLIZZARD', clue: 'A heavy snowstorm with strong winds' },
+  { word: 'GLACIER', clue: 'A massive slow-moving river of ice' },
+  { word: 'SNOWMAN', clue: 'Built from three stacked snowballs with a carrot nose' },
+  { word: 'ICICLE', clue: 'A hanging spike of frozen dripping water' },
+  { word: 'HOTCOCOA', clue: 'Warm chocolate drink topped with marshmallows' },
+  { word: 'SLED', clue: 'Used for sliding down snowy hills' },
+  { word: 'PENGUIN', clue: 'A tuxedoed bird that loves icy waters' },
+  { word: 'FROST', clue: 'Feathery ice crystals on a chilly morning window' },
+  { word: 'FIREPLACE', clue: 'Crackling indoor spot to warm up after snow play' }
+];
+
+let usedWordIndices = [];
+
+function scrambleString(str) {
+  const arr = str.split('');
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  const result = arr.join('');
+  return result === str ? scrambleString(str) : result;
+}
+
+function nextScrambleWord() {
+  if (usedWordIndices.length === winterWords.length) {
+    usedWordIndices = [];
+  }
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * winterWords.length);
+  } while (usedWordIndices.includes(idx));
+
+  usedWordIndices.push(idx);
+  currentWordObj = winterWords[idx];
+  document.getElementById('scrambledWord').textContent = scrambleString(currentWordObj.word);
+  document.getElementById('scrambleClue').textContent = `Clue: ${currentWordObj.clue}`;
+  document.getElementById('scrambleInput').value = '';
+  document.getElementById('scrambleInput').focus();
+}
+
+function startScramble() {
+  clearInterval(scrambleTimer);
+  scrambleScore = 0;
+  scrambleTime = 45;
+  usedWordIndices = [];
+  scrambleRunning = true;
+
+  document.getElementById('scrambleScore').textContent = scrambleScore;
+  document.getElementById('scrambleTime').textContent = scrambleTime;
+  document.getElementById('scrambleFeedback').textContent = '';
+  document.getElementById('scrambleEndCard')?.classList.add('hidden');
+
+  const input = document.getElementById('scrambleInput');
+  const submitBtn = document.getElementById('scrambleSubmitBtn');
+  const skipBtn = document.getElementById('scrambleSkipBtn');
+  input.disabled = false;
+  submitBtn.disabled = false;
+  skipBtn.disabled = false;
+
+  nextScrambleWord();
+
+  scrambleTimer = setInterval(() => {
+    scrambleTime--;
+    document.getElementById('scrambleTime').textContent = scrambleTime;
+    if (scrambleTime <= 0) {
+      clearInterval(scrambleTimer);
+      scrambleRunning = false;
+      input.disabled = true;
+      submitBtn.disabled = true;
+      skipBtn.disabled = true;
+      document.getElementById('scrambleFinalScore').textContent = scrambleScore;
+      document.getElementById('scrambleEndCard')?.classList.remove('hidden');
+    }
+  }, 1000);
+}
+
+document.getElementById('startScrambleBtn')?.addEventListener('click', startScramble);
+document.getElementById('scramblePlayAgainBtn')?.addEventListener('click', startScramble);
+
+document.getElementById('scrambleSkipBtn')?.addEventListener('click', () => {
+  if (!scrambleRunning || !currentWordObj) return;
+  document.getElementById('scrambleFeedback').textContent = `Skipped! The word was ${currentWordObj.word}.`;
+  nextScrambleWord();
+});
+
+document.getElementById('scrambleForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!scrambleRunning || !currentWordObj) return;
+  const input = document.getElementById('scrambleInput');
+  const guess = input.value.trim().toUpperCase();
+
+  if (guess === currentWordObj.word) {
+    scrambleScore++;
+    document.getElementById('scrambleScore').textContent = scrambleScore;
+    document.getElementById('scrambleFeedback').textContent = `Nice! "${currentWordObj.word}" is right!`;
+    nextScrambleWord();
+  } else {
+    document.getElementById('scrambleFeedback').textContent = 'Not quite — try again!';
+    input.select();
+  }
+});
+
+//game 8
+const rhythmCanvas = document.getElementById('rhythmCanvas');
+const rCtx = rhythmCanvas ? rhythmCanvas.getContext('2d') : null;
+const RHYTHM_INNER_RADIUS = 24;
+const RHYTHM_START_RADIUS = 64;
+const RHYTHM_EMOJIS = ['⛸️', '❄️', '⭐', '💠'];
+
+function updateRhythmUI() {
+  document.getElementById('rhythmScore').textContent = rhythmScore;
+  document.getElementById('rhythmStreak').textContent = rhythmStreak;
+  document.getElementById('rhythmTime').textContent = Math.max(0, rhythmTimeLeft);
+}
+
+function drawIdleRhythm() {
+  if (!rhythmCanvas || !rCtx) return;
+  rCtx.clearRect(0, 0, rhythmCanvas.width, rhythmCanvas.height);
+
+  rCtx.save();
+  rCtx.strokeStyle = 'rgba(2, 132, 199, 0.25)';
+  rCtx.lineWidth = 2;
+  rCtx.beginPath();
+  rCtx.arc(rhythmCanvas.width / 2, rhythmCanvas.height / 2, 75, 0, Math.PI * 2);
+  rCtx.stroke();
+  rCtx.restore();
+
+  rCtx.fillStyle = '#0c4a6e';
+  rCtx.font = 'bold 20px sans-serif';
+  rCtx.textAlign = 'center';
+  rCtx.fillText('Press "Start Round" to skate to the beat!', rhythmCanvas.width / 2, rhythmCanvas.height / 2 - 8);
+  rCtx.font = '600 15px sans-serif';
+  rCtx.fillStyle = '#0369a1';
+  rCtx.fillText('Tap targets when the ring meets the inner circle', rhythmCanvas.width / 2, rhythmCanvas.height / 2 + 20);
+  rCtx.textAlign = 'left';
+}
+
+function spawnRhythmTarget() {
+  if (!rhythmCanvas) return;
+  const pad = 82;
+  let x = 0;
+  let y = 0;
+  let tries = 0;
+
+  do {
+    x = pad + Math.random() * (rhythmCanvas.width - pad * 2);
+    y = pad + Math.random() * (rhythmCanvas.height - pad * 2);
+    tries++;
+  } while (
+    tries < 12 &&
+    rhythmTargets.some((t) => Math.hypot(t.x - x, t.y - y) < 92)
+  );
+
+  rhythmTargets.push({
+    x,
+    y,
+    ringRadius: RHYTHM_START_RADIUS,
+    shrinkSpeed: 0.72 + Math.random() * 0.28,
+    icon: RHYTHM_EMOJIS[Math.floor(Math.random() * RHYTHM_EMOJIS.length)]
+  });
+}
+
+function endRhythmRound() {
+  if (!rhythmCanvas || !rCtx) return;
+  rhythmRunning = false;
+  cancelAnimationFrame(rhythmAnim);
+  clearInterval(rhythmTimerInterval);
+  rhythmTargets = [];
+
+  rCtx.clearRect(0, 0, rhythmCanvas.width, rhythmCanvas.height);
+  rCtx.fillStyle = '#0c4a6e';
+  rCtx.font = 'bold 24px sans-serif';
+  rCtx.textAlign = 'center';
+  rCtx.fillText("Time's Up!", rhythmCanvas.width / 2, rhythmCanvas.height / 2 - 14);
+  rCtx.font = '600 18px sans-serif';
+  rCtx.fillText(`Final Score: ${rhythmScore} · Best Streak: ${rhythmStreak}x`, rhythmCanvas.width / 2, rhythmCanvas.height / 2 + 18);
+  rCtx.textAlign = 'left';
+}
+
+function startRhythm() {
+  if (!rhythmCanvas || !rCtx) return;
+  rhythmScore = 0;
+  rhythmStreak = 0;
+  rhythmTimeLeft = 30;
+  rhythmTargets = [];
+  rhythmPopups = [];
+  rhythmSpawnTimer = 0;
+  rhythmRunning = true;
+
+  updateRhythmUI();
+  spawnRhythmTarget();
+
+  cancelAnimationFrame(rhythmAnim);
+  clearInterval(rhythmTimerInterval);
+
+  rhythmTimerInterval = setInterval(() => {
+    if (!rhythmRunning) return;
+    rhythmTimeLeft--;
+    updateRhythmUI();
+    if (rhythmTimeLeft <= 0) {
+      endRhythmRound();
+    }
+  }, 1000);
+
+  loopRhythm();
+}
+
+document.getElementById('startRhythmBtn')?.addEventListener('click', startRhythm);
+
+rhythmCanvas?.addEventListener('mousedown', (e) => {
+  if (!rhythmRunning || !rhythmCanvas) return;
+  const rect = rhythmCanvas.getBoundingClientRect();
+  const clickX = (e.clientX - rect.left) * (rhythmCanvas.width / rect.width);
+  const clickY = (e.clientY - rect.top) * (rhythmCanvas.height / rect.height);
+
+  for (let i = rhythmTargets.length - 1; i >= 0; i--) {
+    const t = rhythmTargets[i];
+    const dist = Math.hypot(clickX - t.x, clickY - t.y);
+    if (dist <= t.ringRadius + 14) {
+      const diff = Math.abs(t.ringRadius - RHYTHM_INNER_RADIUS);
+      let label = 'Good +10';
+      let pts = 10;
+      let color = '#0284c7';
+
+      if (diff <= 9) {
+        label = 'Perfect! +25';
+        pts = 25;
+        color = '#0369a1';
+      }
+
+      rhythmStreak++;
+      rhythmScore += pts;
+      updateRhythmUI();
+
+      rhythmPopups.push({
+        x: t.x,
+        y: t.y - 12,
+        text: label,
+        color,
+        life: 32
+      });
+
+      rhythmTargets.splice(i, 1);
+      return;
+    }
+  }
+});
+
+function loopRhythm() {
+  if (!rhythmRunning || !rhythmCanvas || !rCtx) return;
+  rCtx.clearRect(0, 0, rhythmCanvas.width, rhythmCanvas.height);
+
+  rCtx.save();
+  rCtx.strokeStyle = 'rgba(2, 132, 199, 0.22)';
+  rCtx.lineWidth = 2;
+  rCtx.beginPath();
+  rCtx.arc(rhythmCanvas.width / 2, rhythmCanvas.height / 2, 75, 0, Math.PI * 2);
+  rCtx.stroke();
+  rCtx.restore();
+
+  rhythmSpawnTimer++;
+  if (rhythmSpawnTimer >= 44) {
+    rhythmSpawnTimer = 0;
+    spawnRhythmTarget();
+  }
+
+  for (let i = rhythmTargets.length - 1; i >= 0; i--) {
+    const t = rhythmTargets[i];
+    t.ringRadius -= t.shrinkSpeed;
+
+    if (t.ringRadius < RHYTHM_INNER_RADIUS - 12) {
+      rhythmStreak = 0;
+      updateRhythmUI();
+      rhythmPopups.push({
+        x: t.x,
+        y: t.y - 10,
+        text: 'Miss!',
+        color: '#be123c',
+        life: 28
+      });
+      rhythmTargets.splice(i, 1);
+      continue;
+    }
+
+    rCtx.beginPath();
+    rCtx.arc(t.x, t.y, RHYTHM_INNER_RADIUS, 0, Math.PI * 2);
+    rCtx.fillStyle = '#ffffff';
+    rCtx.fill();
+    rCtx.lineWidth = 3;
+    rCtx.strokeStyle = '#0284c7';
+    rCtx.stroke();
+
+    const isSweetSpot = Math.abs(t.ringRadius - RHYTHM_INNER_RADIUS) <= 9;
+    rCtx.beginPath();
+    rCtx.arc(t.x, t.y, t.ringRadius, 0, Math.PI * 2);
+    rCtx.lineWidth = 3;
+    rCtx.strokeStyle = isSweetSpot ? '#0ea5e9' : '#38bdf8';
+    rCtx.stroke();
+
+    rCtx.font = '20px serif';
+    rCtx.textAlign = 'center';
+    rCtx.textBaseline = 'middle';
+    rCtx.fillText(t.icon, t.x, t.y + 1);
+  }
+
+  for (let i = rhythmPopups.length - 1; i >= 0; i--) {
+    const p = rhythmPopups[i];
+    p.y -= 0.9;
+    p.life--;
+    rCtx.save();
+    rCtx.globalAlpha = Math.max(0, p.life / 30);
+    rCtx.fillStyle = p.color;
+    rCtx.font = 'bold 14px sans-serif';
+    rCtx.textAlign = 'center';
+    rCtx.fillText(p.text, p.x, p.y);
+    rCtx.restore();
+
+    if (p.life <= 0) {
+      rhythmPopups.splice(i, 1);
+    }
+  }
+
+  rCtx.textAlign = 'left';
+  rCtx.textBaseline = 'alphabetic';
+  rhythmAnim = requestAnimationFrame(loopRhythm);
+}
+
+drawIdleRhythm();
+})

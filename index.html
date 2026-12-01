@@ -11,40 +11,51 @@
 
   <main class="arcade-wrapper">
     <header>
-      <h1>Winter Mini-Game Arcade</h1>
-      <p id="arcadeSubtitle">Choose a winter mini-game to start playing.</p>
+      <h1>❄️ Winter Arcade ❄️</h1>
+      <p id="arcadeSubtitle">Select a mini-game to play!</p>
     </header>
 
     <!-- MAIN HOME SCREEN -->
     <section id="homeScreen" class="home-screen active" aria-label="Game Selection">
-      <div class="launcher-grid">
-        <button type="button" class="launcher-card" data-game="catcher">
-          <span class="launcher-icon" aria-hidden="true">☕</span>
-          <span class="launcher-title">Cocoa Catcher</span>
-          <span class="launcher-desc">Catch marshmallows (+10) &amp; stars (+25) for 45s while dodging icicles.</span>
+      <div class="launcher-stack">
+        <button type="button" class="cozy-game-btn" data-game="catcher">
+          <span class="btn-emoji" aria-hidden="true">☕</span>
+          <span class="btn-label">Cocoa Catcher</span>
         </button>
 
-        <button type="button" class="launcher-card" data-game="gingerbread">
-          <span class="launcher-icon" aria-hidden="true">🍪</span>
-          <span class="launcher-title">Gingerbread Art</span>
-          <span class="launcher-desc">Pipe colorful frosting onto a symmetrical cookie and save your PNG.</span>
+        <button type="button" class="cozy-game-btn" data-game="gingerbread">
+          <span class="btn-emoji" aria-hidden="true">🍪</span>
+          <span class="btn-label">Gingerbread Art</span>
         </button>
 
-        <button type="button" class="launcher-card" data-game="snowball">
-          <span class="launcher-icon" aria-hidden="true">⛄</span>
-          <span class="launcher-title">Snowball Catch</span>
-          <span class="launcher-desc">Click popping snowmen (+10) &amp; gifts (+20) before they hide in 25s.</span>
+        <button type="button" class="cozy-game-btn" data-game="snowball">
+          <span class="btn-emoji" aria-hidden="true">⛄</span>
+          <span class="btn-label">Snowball Catch</span>
         </button>
 
-        <button type="button" class="launcher-card" data-game="memory">
-          <span class="launcher-icon" aria-hidden="true">❄️</span>
-          <span class="launcher-title">Winter Match</span>
-          <span class="launcher-desc">Flip and match all 8 winter pairs while tracking tries and time.</span>
+        <button type="button" class="cozy-game-btn" data-game="memory">
+          <span class="btn-emoji" aria-hidden="true">❄️</span>
+          <span class="btn-label">Winter Match</span>
+        </button>
+
+        <button type="button" class="cozy-game-btn" data-game="snowflake">
+          <span class="btn-emoji" aria-hidden="true">💠</span>
+          <span class="btn-label">Snowflake Builder</span>
+        </button>
+
+        <button type="button" class="cozy-game-btn" data-game="penguin">
+          <span class="btn-emoji" aria-hidden="true">🐧</span>
+          <span class="btn-label">Penguin Ice Slide</span>
+        </button>
+
+        <button type="button" class="cozy-game-btn" data-game="scramble">
+          <span class="btn-emoji" aria-hidden="true">🔤</span>
+          <span class="btn-label">Winter Word Scramble</span>
         </button>
       </div>
     </section>
 
-    <!--game 1-->
+    <!-- GAME 1: COCOA CATCHER -->
     <section id="catcher" class="game-section">
       <div class="game-top-bar">
         <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
@@ -60,7 +71,7 @@
       <p class="hint">Move your mouse or use Left / Right arrow keys to catch marshmallows (+10) and stars (+25) before the 45s timer runs out. Avoid icicles!</p>
     </section>
 
-    <!-- game2-->
+    <!-- GAME 2: GINGERBREAD DECORATOR -->
     <section id="gingerbread" class="game-section">
       <div class="game-top-bar">
         <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
@@ -79,7 +90,7 @@
       <p class="hint">Click and drag on the gingerbread cookie to draw icing, then save your creation as a PNG.</p>
     </section>
 
-    <!-- game 3-->
+    <!-- GAME 3: SNOWBALL CATCH -->
     <section id="snowball" class="game-section">
       <div class="game-top-bar">
         <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
@@ -99,7 +110,7 @@
       <p class="hint">Press Start Round, then quickly click the snowmen (+10 pts) and gift boxes (+20 pts) as they pop up in the snow mounds before they hide!</p>
     </section>
 
-    <!-- game 4-->
+    <!-- GAME 4: WINTER MEMORY MATCH -->
     <section id="memory" class="game-section">
       <div class="game-top-bar">
         <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
@@ -118,6 +129,85 @@
         <button type="button" class="action-btn" id="memPlayAgainBtn">Play Again</button>
       </div>
       <p class="hint">Flip two winter tiles at a time to match all 8 pairs as fast as you can.</p>
+    </section>
+
+    <!-- GAME 5: SNOWFLAKE BUILDER -->
+    <section id="snowflake" class="game-section">
+      <div class="game-top-bar">
+        <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
+        <span class="current-game-label">Snowflake Builder</span>
+      </div>
+      <div class="controls-bar">
+        <button type="button" class="flake-color selected" data-color="#ffffff" style="background: #ffffff;" title="Pure Snow" aria-label="Pure Snow"></button>
+        <button type="button" class="flake-color" data-color="#7dd3fc" style="background: #7dd3fc;" title="Ice Crystal" aria-label="Ice Crystal"></button>
+        <button type="button" class="flake-color" data-color="#38bdf8" style="background: #38bdf8;" title="Glacier Blue" aria-label="Glacier Blue"></button>
+        <button type="button" class="flake-color" data-color="#c084fc" style="background: #c084fc;" title="Aurora Violet" aria-label="Aurora Violet"></button>
+        <button type="button" class="action-btn secondary" id="clearFlakeBtn">Clear</button>
+        <button type="button" class="action-btn" id="saveFlakeBtn">Save PNG</button>
+      </div>
+      <canvas id="flakeCanvas" width="400" height="400"></canvas>
+      <p class="hint">Click and drag anywhere on the dark night sky to draw—every line mirrors 6 ways into a symmetrical snowflake!</p>
+    </section>
+
+    <!-- GAME 6: PENGUIN ICE SLIDE -->
+    <section id="penguin" class="game-section">
+      <div class="game-top-bar">
+        <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
+        <span class="current-game-label">Penguin Ice Slide</span>
+      </div>
+      <div class="controls-bar">
+        <span class="badge">Score: <span id="penguinScore">0</span></span>
+        <span class="badge">Best: <span id="penguinBest">0</span></span>
+        <button type="button" class="action-btn" id="startPenguinBtn">Start / Restart</button>
+      </div>
+      <canvas id="penguinCanvas" width="520" height="300"></canvas>
+      <p class="hint">Press Spacebar, Up Arrow, or click/tap the ice track to jump over ice blocks and grab fish (+15 pts)!</p>
+    </section>
+
+    <!-- GAME 7: WINTER WORD SCRAMBLE -->
+    <section id="scramble" class="game-section">
+      <div class="game-top-bar">
+        <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
+        <span class="current-game-label">Winter Word Scramble</span>
+      </div>
+      <div class="controls-bar">
+        <span class="badge">Solved: <span id="scrambleScore">0</span></span>
+        <span class="badge">Time: <span id="scrambleTime">45</span>s</span>
+        <button type="button" class="action-btn" id="startScrambleBtn">Start Round</button>
+      </div>
+
+      <div class="scramble-box">
+        <div class="scrambled-word" id="scrambledWord">WINTER</div>
+        <p class="scramble-clue" id="scrambleClue">Press Start Round to unscramble cozy winter words!</p>
+        <form id="scrambleForm" class="scramble-form">
+          <input type="text" id="scrambleInput" class="scramble-input" placeholder="Type your guess..." autocomplete="off" disabled />
+          <button type="submit" class="action-btn" id="scrambleSubmitBtn" disabled>Check</button>
+          <button type="button" class="action-btn secondary" id="scrambleSkipBtn" disabled>Skip</button>
+        </form>
+        <p class="scramble-feedback" id="scrambleFeedback"></p>
+      </div>
+
+      <div id="scrambleEndCard" class="end-card hidden">
+        <h3>Time's Up!</h3>
+        <p>You unscrambled <strong id="scrambleFinalScore">0</strong> winter words!</p>
+        <button type="button" class="action-btn" id="scramblePlayAgainBtn">Play Again</button>
+      </div>
+      <p class="hint">Unscramble as many winter words as you can in 45 seconds (+1 point each).</p>
+    </section>
+
+    <section id="rhythm" class="game-section">
+      <div class="game-top-bar">
+        <button type="button" class="back-btn" data-back-home>&larr; Back to Home</button>
+        <span class="current-game-label">Ice Skate Rhythm</span>
+      </div>
+      <div class="controls-bar">
+        <span class="badge">Score: <span id="rhythmScore">0</span></span>
+        <span class="badge">Streak: <span id="rhythmStreak">0</span>x</span>
+        <span class="badge">Time: <span id="rhythmTime">30</span>s</span>
+        <button type="button" class="action-btn" id="startRhythmBtn">Start Round</button>
+      </div>
+      <canvas id="rhythmCanvas0" width="520" height="360"></canvas>
+      <p class="hint">Tap each ice target right as the outer ring shrinks onto the inner circle! You can get Perfect(+25) or Good(+10)!</p>
     </section>
   </main>
 
