@@ -71,7 +71,6 @@ header p {
   margin-bottom: 24px;
 }
 
-
 .home-screen {
   display: none;
 }
@@ -128,8 +127,6 @@ header p {
   font-size: 2.1rem;
   line-height: 1;
 }
-
-
 .game-top-bar {
   display: flex;
   justify-content: space-between;
@@ -355,7 +352,7 @@ canvas:not(#snowCanvas) {
   background: #e0f2fe;
 }
 
-
+/* Word Scramble Card */
 .scramble-box {
   max-width: 460px;
   margin: 0 auto;

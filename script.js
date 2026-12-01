@@ -48,6 +48,7 @@ window.addEventListener('resize', resizeSnowCanvas);
 initSnow();
 renderSnow();
 
+//var
 let catchAnim = null;
 let catchTimerInterval = null;
 let catchRunning = false;
@@ -166,7 +167,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-//game1
+//Game 1
 const catchCanvas = document.getElementById('catchCanvas');
 const cCtx = catchCanvas ? catchCanvas.getContext('2d') : null;
 
@@ -306,7 +307,7 @@ function loopCatcher() {
 
 drawIdleCatcher();
 
-//game2
+//game 2
 const cookieCanvas = document.getElementById('cookieCanvas');
 const kCtx = cookieCanvas ? cookieCanvas.getContext('2d') : null;
 
@@ -409,7 +410,7 @@ function pipeFrosting(e) {
 
 drawBaseCookie();
 
-//game3
+//game 3
 const snowGrid = document.getElementById('snowGrid');
 
 if (snowGrid) {
@@ -476,7 +477,7 @@ function hitMound(index, el) {
   }
 }
 
-//game4
+//game 4
 function startMemTimer() {
   if (memStarted) return;
   memStarted = true;
@@ -561,7 +562,7 @@ function flipCard(card) {
 
 initMemory();
 
-//game5
+// game 5
 const flakeCanvas = document.getElementById('flakeCanvas');
 const fCtx = flakeCanvas ? flakeCanvas.getContext('2d') : null;
 
@@ -674,8 +675,7 @@ document.getElementById('saveFlakeBtn')?.addEventListener('click', () => {
 });
 
 initFlakeCanvas();
-
-//game6
+//game 6
 const penguinCanvas = document.getElementById('penguinCanvas');
 const pCtx = penguinCanvas ? penguinCanvas.getContext('2d') : null;
 const GROUND_Y = 235;
@@ -811,7 +811,7 @@ function loopPenguin() {
 
 drawIdlePenguin();
 
-//game7
+//game 7
 const winterWords = [
   { word: 'MITTENS', clue: 'Cozy knitwear that keeps your hands warm' },
   { word: 'BLIZZARD', clue: 'A heavy snowstorm with strong winds' },
@@ -916,7 +916,7 @@ document.getElementById('scrambleForm')?.addEventListener('submit', (e) => {
   }
 });
 
-//game 8
+//game8
 const rhythmCanvas = document.getElementById('rhythmCanvas');
 const rCtx = rhythmCanvas ? rhythmCanvas.getContext('2d') : null;
 const RHYTHM_INNER_RADIUS = 24;
@@ -1066,6 +1066,7 @@ function loopRhythm() {
   if (!rhythmRunning || !rhythmCanvas || !rCtx) return;
   rCtx.clearRect(0, 0, rhythmCanvas.width, rhythmCanvas.height);
 
+  // Subtle rink line
   rCtx.save();
   rCtx.strokeStyle = 'rgba(2, 132, 199, 0.22)';
   rCtx.lineWidth = 2;
@@ -1142,4 +1143,3 @@ function loopRhythm() {
 }
 
 drawIdleRhythm();
-})
